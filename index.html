@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ALPS Network — 새 연락처 추가</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0e0e10;
+    --surface: #18181c;
+    --border: #2a2a30;
+    --accent: #c8f064;
+    --accent-dim: rgba(200,240,100,0.12);
+    --text: #f0efe8;
+    --muted: #7a7a85;
+    --error: #ff6b6b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 60px 20px 80px;
+  }
+  .container { width: 100%; max-width: 620px; }
+
+  .header { margin-bottom: 48px; }
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 38px;
+    line-height: 1.1;
+    color: var(--text);
+    font-weight: 400;
+  }
+  .header h1 em { font-style: italic; color: var(--accent); }
+  .header p {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 36px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+
+  .field { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: .04em;
+  }
+  label span { color: var(--accent); margin-left: 2px; }
+
+  input[type=text],
+  input[type=email],
+  input[type=url],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color .2s, background .2s;
+    -webkit-appearance: none;
+  }
+  input::placeholder, textarea::placeholder { color: #3a3a44; }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    background: rgba(200,240,100,0.04);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  select { cursor: pointer; }
+  select option { background: #1e1e24; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .importance-row { display: flex; gap: 8px; }
+  .imp-btn {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 8px;
+    border: 0.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+  }
+  .imp-btn:hover { border-color: var(--accent); color: var(--text); }
+  .imp-btn.selected { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+  .photo-area {
+    border: 0.5px dashed var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+  }
+  .photo-area:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .photo-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .photo-area p { font-size: 13px; color: var(--muted); }
+  .photo-area .icon { font-size: 22px; margin-bottom: 8px; }
+  #photo-name { font-size: 12px; color: var(--accent); margin-top: 6px; }
+
+  .submit-area { margin-top: 40px; }
+  .submit-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #0e0e10;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: .03em;
+    transition: opacity .2s, transform .1s;
+  }
+  .submit-btn:hover { opacity: .9; }
+  .submit-btn:active { transform: scale(.99); }
+  .submit-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all .3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--accent); color: var(--accent); }
+  .toast.error { border-color: var(--error); color: var(--error); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid #0e0e10;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="header-eyebrow">ALPS Network</div>
+    <h1>새 연락처<br><em>추가하기</em></h1>
+    <p>작성한 정보는 Notion DB에 자동으로 저장돼요.</p>
+  </div>
+
+  <form id="form" onsubmit="handleSubmit(event)">
+
+    <div class="section-label">기본 정보</div>
+
+    <div class="field">
+      <label>이름<span>*</span></label>
+      <input type="text" id="name" placeholder="홍길동" required/>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>이메일</label>
+        <input type="email" id="email" placeholder="hello@example.com"/>
+      </div>
+      <div class="field">
+        <label>연락처</label>
+        <input type="text" id="phone" placeholder="010-0000-0000"/>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>소속</label>
+        <input type="text" id="company" placeholder="회사 / 기관명"/>
+      </div>
+      <div class="field">
+        <label>Position / Profession</label>
+        <input type="text" id="position" placeholder="직책 또는 직업"/>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Instagram</label>
+      <input type="text" id="instagram" placeholder="@username"/>
+    </div>
+
+    <div class="section-label">분류</div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>대분류</label>
+        <select id="category_main">
+          <option value="">선택</option>
+          <option>아티스트 / 뮤지션</option>
+          <option>레이블 / 기획사</option>
+          <option>공연장 / 스튜디오</option>
+          <option>서비스 업체</option>
+          <option>미디어 / 저널리즘</option>
+          <option>기타</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>소분류</label>
+        <input type="text" id="category_sub" placeholder="예: 싱어송라이터, 조명"/>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>국가 / 도시</label>
+        <input type="text" id="location" placeholder="서울, 도쿄, 뉴욕..."/>
+      </div>
+      <div class="field">
+        <label>권역</label>
+        <select id="region">
+          <option value="">선택</option>
+          <option>국내</option>
+          <option>아시아</option>
+          <option>북미</option>
+          <option>유럽</option>
+          <option>기타</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-label">추가 정보</div>
+
+    <div class="field">
+      <label>주요 이력</label>
+      <textarea id="bio" placeholder="주요 활동, 프로젝트, 경력 등..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>중요도</label>
+      <div class="importance-row">
+        <button type="button" class="imp-btn" data-val="높음" onclick="selectImp(this)">높음</button>
+        <button type="button" class="imp-btn" data-val="보통" onclick="selectImp(this)">보통</button>
+        <button type="button" class="imp-btn" data-val="낮음" onclick="selectImp(this)">낮음</button>
+      </div>
+      <input type="hidden" id="importance" value=""/>
+    </div>
+
+    <div class="field">
+      <label>사진</label>
+      <div class="photo-area">
+        <input type="file" accept="image/*" onchange="showFileName(this)"/>
+        <div class="icon">+</div>
+        <p>클릭해서 사진 업로드</p>
+        <div id="photo-name"></div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button type="submit" class="submit-btn" id="submit-btn">Notion에 저장하기</button>
+    </div>
+
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API_KEY = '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';
+  const DB_ID   = '2e9ac52253f5803586d4e69fef4d37a5';
+
+  function selectImp(btn) {
+    document.querySelectorAll('.imp-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    document.getElementById('importance').value = btn.dataset.val;
+  }
+
+  function showFileName(input) {
+    const name = input.files[0]?.name || '';
+    document.getElementById('photo-name').textContent = name ? '선택됨: ' + name : '';
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    setTimeout(() => { t.className = 'toast'; }, 3500);
+  }
+
+  function val(id) {
+    return document.getElementById(id)?.value?.trim() || '';
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>저장 중...';
+
+    const name = val('name');
+    if (!name) { showToast('이름을 입력해주세요', 'error'); btn.disabled=false; btn.textContent='Notion에 저장하기'; return; }
+
+    const props = {
+      '이름': { title: [{ text: { content: name } }] }
+    };
+
+    const email = val('email');
+    if (email) props['email'] = { email };
+
+    const phone = val('phone');
+    if (phone) props['연락처'] = { phone_number: phone };
+
+    const company = val('company');
+    if (company) props['소속'] = { rich_text: [{ text: { content: company } }] };
+
+    const position = val('position');
+    if (position) props['position/profession'] = { rich_text: [{ text: { content: position } }] };
+
+    const ig = val('instagram');
+    if (ig) props['instagram'] = { url: ig.startsWith('http') ? ig : 'https://instagram.com/' + ig.replace('@','') };
+
+    const loc = val('location');
+    if (loc) props['국가/도시'] = { rich_text: [{ text: { content: loc } }] };
+
+    const region = val('region');
+    if (region) props['권역'] = { select: { name: region } };
+
+    const catMain = val('category_main');
+    if (catMain) props['대분류'] = { select: { name: catMain } };
+
+    const catSub = val('category_sub');
+    if (catSub) props['소분류'] = { rich_text: [{ text: { content: catSub } }] };
+
+    const bio = val('bio');
+    if (bio) props['주요 이력'] = { rich_text: [{ text: { content: bio } }] };
+
+    const imp = val('importance');
+    if (imp) props['중요도'] = { select: { name: imp } };
+
+    try {
+      const res = await fetch('https://api.notion.com/v1/pages', {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + API_KEY,
+          'Notion-Version': '2022-06-28',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ parent: { database_id: DB_ID }, properties: props })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        showToast('✓ Notion에 저장됐어요!', 'success');
+        document.getElementById('form').reset();
+        document.querySelectorAll('.imp-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById('photo-name').textContent = '';
+      } else {
+        console.error(data);
+        showToast('오류: ' + (data.message || '저장 실패'), 'error');
+      }
+    } catch(err) {
+      showToast('네트워크 오류가 발생했어요', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Notion에 저장하기';
+  }
+</script>
+</body>
+</html>
