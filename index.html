@@ -314,8 +314,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const API_KEY = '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';
-  const DB_ID   = '2e9ac52253f5803586d4e69fef4d37a5';
+  const WEBHOOK_URL = 'https://hook.eu1.make.com/uniplzouf8gl9rqnyb9hgqnoicha4niz';
 
   function selectImp(btn) {
     document.querySelectorAll('.imp-btn').forEach(b => b.classList.remove('selected'));
@@ -348,63 +347,35 @@
     const name = val('name');
     if (!name) { showToast('이름을 입력해주세요', 'error'); btn.disabled=false; btn.textContent='Notion에 저장하기'; return; }
 
-    const props = {
-      '이름': { title: [{ text: { content: name } }] }
+    const payload = {
+      name,
+      email: val('email'),
+      phone: val('phone'),
+      company: val('company'),
+      position: val('position'),
+      instagram: val('instagram'),
+      location: val('location'),
+      region: val('region'),
+      category_main: val('category_main'),
+      category_sub: val('category_sub'),
+      bio: val('bio'),
+      importance: val('importance')
     };
 
-    const email = val('email');
-    if (email) props['email'] = { email };
-
-    const phone = val('phone');
-    if (phone) props['연락처'] = { phone_number: phone };
-
-    const company = val('company');
-    if (company) props['소속'] = { rich_text: [{ text: { content: company } }] };
-
-    const position = val('position');
-    if (position) props['position/profession'] = { rich_text: [{ text: { content: position } }] };
-
-    const ig = val('instagram');
-    if (ig) props['instagram'] = { url: ig.startsWith('http') ? ig : 'https://instagram.com/' + ig.replace('@','') };
-
-    const loc = val('location');
-    if (loc) props['국가/도시'] = { rich_text: [{ text: { content: loc } }] };
-
-    const region = val('region');
-    if (region) props['권역'] = { select: { name: region } };
-
-    const catMain = val('category_main');
-    if (catMain) props['대분류'] = { select: { name: catMain } };
-
-    const catSub = val('category_sub');
-    if (catSub) props['소분류'] = { rich_text: [{ text: { content: catSub } }] };
-
-    const bio = val('bio');
-    if (bio) props['주요 이력'] = { rich_text: [{ text: { content: bio } }] };
-
-    const imp = val('importance');
-    if (imp) props['중요도'] = { select: { name: imp } };
-
     try {
-      const res = await fetch('https://api.notion.com/v1/pages', {
+      const res = await fetch(WEBHOOK_URL, {
         method: 'POST',
-        headers: {
-          'Authorization': 'Bearer ' + API_KEY,
-          'Notion-Version': '2022-06-28',
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ parent: { database_id: DB_ID }, properties: props })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
       });
 
-      const data = await res.json();
       if (res.ok) {
         showToast('✓ Notion에 저장됐어요!', 'success');
         document.getElementById('form').reset();
         document.querySelectorAll('.imp-btn').forEach(b => b.classList.remove('selected'));
         document.getElementById('photo-name').textContent = '';
       } else {
-        console.error(data);
-        showToast('오류: ' + (data.message || '저장 실패'), 'error');
+        showToast('오류가 발생했어요. 다시 시도해주세요.', 'error');
       }
     } catch(err) {
       showToast('네트워크 오류가 발생했어요', 'error');
